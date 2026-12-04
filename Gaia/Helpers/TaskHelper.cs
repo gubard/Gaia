@@ -1,9 +1,18 @@
 ﻿using System.Runtime.CompilerServices;
+using Gaia.Models;
 
 namespace Gaia.Helpers;
 
 public static class TaskHelper
 {
+    public static ConfiguredValueTaskAwaitable<Result> ToResultAsync<T>(
+        this ConfiguredValueTaskAwaitable<Result<T>> task
+    )
+        where T : notnull
+    {
+        return ToResultCore<T>(task).ConfigureAwait(false);
+    }
+
     public static readonly ConfiguredValueTaskAwaitable ConfiguredCompletedTask =
         ValueTask.CompletedTask.ConfigureAwait(false);
 
@@ -56,6 +65,16 @@ public static class TaskHelper
         }
 
         return WhenAllCore(tasks, ct).ConfigureAwait(false);
+    }
+
+    private static async ValueTask<Result> ToResultCore<T>(
+        this ConfiguredValueTaskAwaitable<Result<T>> task
+    )
+        where T : notnull
+    {
+        var result = await task;
+
+        return result.ToResult();
     }
 
     private static async ValueTask WhenAllCore(
