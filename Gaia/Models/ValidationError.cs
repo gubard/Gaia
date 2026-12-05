@@ -1,10 +1,13 @@
 using System.Net;
+using Gaia.Services;
 
 namespace Gaia.Models;
 
 public abstract class ValidationError;
 
-public sealed class HttpStatusCodeValidationError : ValidationError
+public sealed class HttpStatusCodeValidationError
+    : ValidationError,
+        IObjectPropertyStringValueGetter
 {
     public HttpStatusCodeValidationError(HttpStatusCode statusCode, Uri uri, string content)
     {
@@ -16,6 +19,17 @@ public sealed class HttpStatusCodeValidationError : ValidationError
     public HttpStatusCode StatusCode { get; }
     public Uri Uri { get; }
     public string Content { get; }
+
+    public string? FindStringValue(string propertyName)
+    {
+        return propertyName switch
+        {
+            nameof(StatusCode) => $"{StatusCode}({(int)StatusCode})",
+            nameof(Uri) => Uri.AbsoluteUri,
+            nameof(Content) => Content,
+            _ => null,
+        };
+    }
 }
 
 public sealed class ValidationErrors : ValidationError
