@@ -23,11 +23,11 @@ public sealed class StorageService : IStorageService
 
 #if DEBUG
         _appConfigDirectory = CreateAppConfigDirectory(appName).Combine("Debug");
+        _dbDirectory = CreateDbDirectory(appName).Combine("Debug");
 #else
         _appConfigDirectory = CreateAppConfigDirectory(appName);
-#endif
         _dbDirectory = CreateDbDirectory(appName);
-
+#endif
         if (!_appConfigDirectory.Exists)
         {
             _appConfigDirectory.Create();
