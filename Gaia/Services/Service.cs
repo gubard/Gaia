@@ -102,23 +102,23 @@ public abstract class HttpService<TGetRequest, TPostRequest, TGetResponse, TPost
             .SetHeaders(headers.Span)
             .TryPostAsJsonAsync(RouteHelper.Get, request, _options, ct);
 
-        if (massage is ValidationError error)
+        if (!massage.TryGet(out var httpResponse, out var error))
         {
             return error;
         }
-
-        using var httpResponse = massage switch
-        {
-            HttpResponseMessage hrm => hrm,
-            _ => throw new ArgumentOutOfRangeException(),
-        };
 
         if (httpResponse.StatusCode == HttpStatusCode.Unauthorized)
         {
             return new UnauthorizedValidationError();
         }
 
-        httpResponse.EnsureSuccessStatusCode();
+        var result = await httpResponse.ValidateStatusCodeAsync();
+
+        if (!result.TryIsOk(out error))
+        {
+            return error;
+        }
+
         var response = await httpResponse.Content.ReadFromJsonAsync<TGetResponse>(_options, ct);
 
         return response.ThrowIfNull();
@@ -138,23 +138,23 @@ public abstract class HttpService<TGetRequest, TPostRequest, TGetResponse, TPost
             .AddHeader(new(HttpHeader.IdempotentId, idempotentId.ToString()))
             .TryPostAsJsonAsync(RouteHelper.Post, request, _options, ct);
 
-        if (massage is ValidationError error)
+        if (!massage.TryGet(out var httpResponse, out var error))
         {
             return error;
         }
-
-        using var httpResponse = massage switch
-        {
-            HttpResponseMessage hrm => hrm,
-            _ => throw new ArgumentOutOfRangeException(),
-        };
 
         if (httpResponse.StatusCode == HttpStatusCode.Unauthorized)
         {
             return new UnauthorizedValidationError();
         }
 
-        httpResponse.EnsureSuccessStatusCode();
+        var result = await httpResponse.ValidateStatusCodeAsync();
+
+        if (!result.TryIsOk(out error))
+        {
+            return error;
+        }
+
         var response = await httpResponse.Content.ReadFromJsonAsync<TPostResponse>(_options, ct);
 
         return response.ThrowIfNull();

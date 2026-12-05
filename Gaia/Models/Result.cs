@@ -43,4 +43,20 @@ public union Result<T>(T, ValidationError)
 public union Result(Success, ValidationError)
 {
     public static Result Ok = new(Success.Default);
+    
+    public bool TryIsOk(
+        [NotNullWhen(false)] out ValidationError? error
+    )
+    {
+        if (this is ValidationError e)
+        {
+            error = e;
+
+            return false;
+        }
+
+        error = null;
+
+        return true;
+    }
 }

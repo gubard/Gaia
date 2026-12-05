@@ -1,6 +1,22 @@
+using System.Net;
+
 namespace Gaia.Models;
 
 public abstract class ValidationError;
+
+public sealed class HttpStatusCodeValidationError : ValidationError
+{
+    public HttpStatusCodeValidationError(HttpStatusCode statusCode, Uri uri, string content)
+    {
+        StatusCode = statusCode;
+        Uri = uri;
+        Content = content;
+    }
+
+    public HttpStatusCode StatusCode { get; }
+    public Uri Uri { get; }
+    public string Content { get; }
+}
 
 public sealed class ValidationErrors : ValidationError
 {
