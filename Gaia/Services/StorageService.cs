@@ -19,14 +19,14 @@ public sealed class StorageService : IStorageService
 
     public StorageService(string appName, ILogger<StorageService> logger)
     {
-        _appDirectory = new(AppContext.BaseDirectory);
-
 #if DEBUG
         _appConfigDirectory = CreateAppConfigDirectory(appName).Combine("Debug");
         _dbDirectory = CreateDbDirectory(appName).Combine("Debug");
+        _appDirectory = AppContext.BaseDirectory.ToDirectoryInfo().Combine("Debug");
 #else
         _appConfigDirectory = CreateAppConfigDirectory(appName);
         _dbDirectory = CreateDbDirectory(appName);
+        _appDirectory = AppContext.BaseDirectory.ToDirectoryInfo();
 #endif
         if (!_appConfigDirectory.Exists)
         {
