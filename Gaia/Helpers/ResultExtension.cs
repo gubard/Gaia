@@ -16,11 +16,6 @@ public static class ResultExtension
             }
         }
 
-        if (errors.Count == 0)
-        {
-            return Result.Ok;
-        }
-
-        return new ValidationErrors(errors.ToArray());
+        return errors.ToResult();
     }
 }

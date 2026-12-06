@@ -4,6 +4,28 @@ namespace Gaia.Helpers;
 
 public static class EnumerableExtension
 {
+    public static Memory<T> WhereNotNullAsMemory<T>(this Memory<T?> memory)
+        where T : class
+    {
+        var result = new Memory<T>(new T[memory.Length]);
+        var currentIndex = 0;
+
+        for (var i = 0; i < memory.Length; i++)
+        {
+            var item = memory.Span[i];
+
+            if (item is null)
+            {
+                continue;
+            }
+
+            result.Span[currentIndex] = item;
+            currentIndex++;
+        }
+
+        return result.Slice(0, currentIndex);
+    }
+
     public static IEnumerable<T> WhereNotNull<T>(this IEnumerable<T?> enumerable)
         where T : class
     {

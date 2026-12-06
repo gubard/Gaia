@@ -320,9 +320,9 @@ public static class StringExtension
         return string.Join(separator, enumerable);
     }
 
-    public static string JoinString(this Memory<string> enumerable, string separator)
+    public static string JoinString(this Memory<string> memory, string separator)
     {
-        return string.Join(separator, enumerable.Span);
+        return string.Join(separator, memory.Span);
     }
 
     public static string JoinString(this ReadOnlyMemory<string> enumerable, string separator)
