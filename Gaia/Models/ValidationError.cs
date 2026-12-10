@@ -72,20 +72,30 @@ public sealed class FileCorruptedValidationError : ValidationError
     }
 }
 
-public sealed class ConnectionValidationError : ValidationError
+public sealed class ConnectionValidationError : ValidationError, IObjectPropertyStringValueGetter
 {
-    public ConnectionValidationError(string resurce, string message)
+    public ConnectionValidationError(string resource, string message)
     {
-        Resurce = resurce;
+        Resource = resource;
         Message = message;
     }
 
-    public string Resurce { get; }
+    public string Resource { get; }
     public string Message { get; }
 
     public override string ToString()
     {
-        return $"Can't connect to \"{Resurce}\"";
+        return $"Can't connect to \"{Resource}\"";
+    }
+
+    public string? FindStringValue(string propertyName)
+    {
+        return propertyName switch
+        {
+            nameof(Resource) => Resource,
+            nameof(Message) => Message,
+            _ => null,
+        };
     }
 }
 
