@@ -26,9 +26,12 @@ public static class HttpClientExtension
 
                 return response;
             }
-            catch
+            catch (Exception e)
             {
-                return new ConnectionValidationError($"{httpClient.BaseAddress}{requestUri}");
+                return new ConnectionValidationError(
+                    $"{httpClient.BaseAddress}{requestUri}",
+                    e.Message
+                );
             }
         }
 

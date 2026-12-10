@@ -74,12 +74,14 @@ public sealed class FileCorruptedValidationError : ValidationError
 
 public sealed class ConnectionValidationError : ValidationError
 {
-    public ConnectionValidationError(string resurce)
+    public ConnectionValidationError(string resurce, string message)
     {
         Resurce = resurce;
+        Message = message;
     }
 
     public string Resurce { get; }
+    public string Message { get; }
 
     public override string ToString()
     {
