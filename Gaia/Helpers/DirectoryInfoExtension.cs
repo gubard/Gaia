@@ -2,16 +2,26 @@
 
 public static class DirectoryInfoExtension
 {
-    extension(DirectoryInfo directoryInfo)
+    extension(DirectoryInfo dir)
     {
         public FileInfo ToFile(string fileName)
         {
-            return new(Path.Combine(directoryInfo.FullName, fileName));
+            return new(Path.Combine(dir.FullName, fileName));
         }
 
         public DirectoryInfo Combine(string segment)
         {
-            return new(Path.Combine(directoryInfo.FullName, segment));
+            return new(Path.Combine(dir.FullName, segment));
+        }
+
+        public DirectoryInfo CreateIfNotExists()
+        {
+            if (!dir.Exists)
+            {
+                dir.Create();
+            }
+
+            return dir;
         }
     }
 }

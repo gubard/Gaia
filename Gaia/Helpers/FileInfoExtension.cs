@@ -7,6 +7,25 @@ public static class FileInfoExtension
 {
     extension(FileInfo file)
     {
+        public FileStream OpenWriteOrCreate()
+        {
+            if (file.Exists)
+            {
+                return file.OpenRead();
+            }
+
+            var dir = file.Directory;
+
+            if (dir is null)
+            {
+                return file.Create();
+            }
+
+            dir.CreateIfNotExists();
+
+            return file.Create();
+        }
+
         public void WriteAllText(string text)
         {
             File.WriteAllText(file.FullName, text);
