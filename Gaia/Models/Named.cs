@@ -1,6 +1,6 @@
 ﻿namespace Gaia.Models;
 
-public sealed class Named<TValue>
+public class Named<TValue>
 {
     public Named(string name, TValue value)
     {

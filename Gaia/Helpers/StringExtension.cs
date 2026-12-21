@@ -7,6 +7,16 @@ namespace Gaia.Helpers;
 
 public static class StringExtension
 {
+    public static string ToEndOfSentence(this string str)
+    {
+        if (str.EndsWith("."))
+        {
+            return str;
+        }
+
+        return str + ".";
+    }
+
     public static Memory<ValidationError> ValidatePropertyPhoneNumber(
         this string phoneNumber,
         string propertyName
@@ -212,11 +222,15 @@ public static class StringExtension
             return str;
         }
 
-        return string.Create(str.Length, str, (span, state) =>
-        {
-            span[0] = char.ToUpperInvariant(state[0]);
-            state.AsSpan(1).CopyTo(span.Slice(1));
-        });
+        return string.Create(
+            str.Length,
+            str,
+            (span, state) =>
+            {
+                span[0] = char.ToUpperInvariant(state[0]);
+                state.AsSpan(1).CopyTo(span.Slice(1));
+            }
+        );
     }
 
     public static string ToLowerFirstChar(this string str)
@@ -226,11 +240,15 @@ public static class StringExtension
             return str;
         }
 
-        return string.Create(str.Length, str, (span, state) =>
-        {
-            span[0] = char.ToLowerInvariant(state[0]);
-            state.AsSpan(1).CopyTo(span.Slice(1));
-        });
+        return string.Create(
+            str.Length,
+            str,
+            (span, state) =>
+            {
+                span[0] = char.ToLowerInvariant(state[0]);
+                state.AsSpan(1).CopyTo(span.Slice(1));
+            }
+        );
     }
 
     public static string RemoveDuplicateSpaces(this string input)
@@ -261,21 +279,25 @@ public static class StringExtension
             return input;
         }
 
-        return string.Create(finalLength, input, (dest, src) =>
-        {
-            var destIndex = 0;
-            var innerLastWasSpace = false;
-
-            for (var i = 0; i < src.Length; i++)
+        return string.Create(
+            finalLength,
+            input,
+            (dest, src) =>
             {
-                var isSpace = src[i] == ' ';
-                if (!isSpace || !innerLastWasSpace)
+                var destIndex = 0;
+                var innerLastWasSpace = false;
+
+                for (var i = 0; i < src.Length; i++)
                 {
-                    dest[destIndex++] = src[i];
+                    var isSpace = src[i] == ' ';
+                    if (!isSpace || !innerLastWasSpace)
+                    {
+                        dest[destIndex++] = src[i];
+                    }
+                    innerLastWasSpace = isSpace;
                 }
-                innerLastWasSpace = isSpace;
             }
-        });
+        );
     }
 
     public static string GetLengthWithSpace(this string str, ushort length)
