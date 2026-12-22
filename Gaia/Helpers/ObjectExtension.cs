@@ -302,7 +302,17 @@ public static class ObjectExtension
         return result;
     }
 
-    public static Span<T> SelectMany<T>(this Span<IEnumerable<T>> source)
+    public static Span<T> DistinctAsSpan<T>(this Span<T> source)
+    {
+        if (source.IsEmpty)
+        {
+            return Span<T>.Empty;
+        }
+
+        return source.ToArray().Distinct().ToArray();
+    }
+
+    public static Span<T> SelectManyAsSpan<T>(this Span<IEnumerable<T>> source)
     {
         if (source.IsEmpty)
         {
@@ -310,11 +320,22 @@ public static class ObjectExtension
         }
 
         var arrays = source.SelectAsSpan(x => x.ToArray());
-        var result = new T[arrays.Sum(x => x.Length)].AsSpan();
+
+        return arrays.SelectManyAsSpan();
+    }
+
+    public static Span<T> SelectManyAsSpan<T>(this Span<T[]> source)
+    {
+        if (source.IsEmpty)
+        {
+            return Span<T>.Empty;
+        }
+
+        var result = new T[source.Sum(x => x.Length)].AsSpan();
 
         var currentIndex = 0;
 
-        foreach (var array in arrays)
+        foreach (var array in source)
         {
             array.CopyTo(result.Slice(currentIndex));
             currentIndex += array.Length;
@@ -323,14 +344,14 @@ public static class ObjectExtension
         return result;
     }
 
-    public static Memory<T> SelectMany<T>(this Memory<IEnumerable<T>> source)
+    public static Memory<T> SelectManyAsMemory<T>(this Memory<IEnumerable<T>> source)
     {
         return source.IsEmpty
             ? Memory<T>.Empty
-            : source.SelectAsMemory(x => x.ToArray().AsMemory()).SelectMany();
+            : source.SelectAsMemory(x => x.ToArray().AsMemory()).SelectManyAsMemory();
     }
 
-    public static Memory<T> SelectMany<T>(this Memory<Memory<T>> source)
+    public static Memory<T> SelectManyAsMemory<T>(this Memory<Memory<T>> source)
     {
         if (source.IsEmpty)
         {
