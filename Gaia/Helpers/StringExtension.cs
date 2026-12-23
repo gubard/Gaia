@@ -1,4 +1,5 @@
 ﻿using System.Buffers;
+using System.Collections.Frozen;
 using System.Diagnostics.CodeAnalysis;
 using System.Text;
 using Gaia.Models;
@@ -98,7 +99,7 @@ public static class StringExtension
         return Enum.Parse<TEnum>(str);
     }
 
-    public static string ReplaceWholeWords(this string text, Dictionary<string, string> map)
+    public static string ReplaceWholeWords(this string text, FrozenDictionary<string, string> map)
     {
         if (string.IsNullOrEmpty(text) || map.Count == 0)
         {
@@ -156,6 +157,11 @@ public static class StringExtension
         sb.Append(span.Slice(lastPos));
 
         return sb.ToString();
+    }
+
+    public static string ReplaceWholeWords(this string text, Dictionary<string, string> map)
+    {
+        return text.ReplaceWholeWords(map.ToFrozenDictionary());
     }
 
     public static string ReplaceWholeWord(this string text, string target, string replacement)
