@@ -11,4 +11,9 @@ public static class CharExtension
     {
         return char.IsDigit(c);
     }
+
+    public static string Duplicate(this char c, ushort count)
+    {
+        return new string(c, count);
+    }
 }
