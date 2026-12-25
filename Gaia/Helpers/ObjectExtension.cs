@@ -310,6 +310,11 @@ public static class ObjectExtension
         return ConcatCore(default, source.Span);
     }
 
+    public static Memory<T> SelectManyAsMemory<T>(this IEnumerable<Memory<T>> source)
+    {
+        return ConcatCore(default, Materialize(source));
+    }
+
     public static Memory<T> Distinct<T>(this Memory<T> source)
     {
         if (source.Length <= 1)
@@ -342,6 +347,40 @@ public static class ObjectExtension
         var result = GC.AllocateUninitializedArray<T>(length);
         Array.Copy(array, result, array.Length);
         other.Span.CopyTo(result.AsSpan(array.Length));
+
+        return result;
+    }
+
+    public static Memory<T> ConcatAsMemory<T>(this IEnumerable<T> source, Memory<T> memory)
+    {
+        var items = source as ICollection<T> ?? source.ToArray();
+        var length = checked(items.Count + memory.Length);
+
+        if (length == 0)
+        {
+            return Memory<T>.Empty;
+        }
+
+        var result = GC.AllocateUninitializedArray<T>(length);
+        items.CopyTo(result, 0);
+        memory.Span.CopyTo(result.AsSpan(items.Count));
+
+        return result;
+    }
+
+    public static Memory<T> ConcatAsMemory<T>(this Memory<T> source, IEnumerable<T> memory)
+    {
+        var items = memory as ICollection<T> ?? memory.ToArray();
+        var length = checked(source.Length + items.Count);
+
+        if (length == 0)
+        {
+            return Memory<T>.Empty;
+        }
+
+        var result = GC.AllocateUninitializedArray<T>(length);
+        source.Span.CopyTo(result);
+        items.CopyTo(result, source.Length);
 
         return result;
     }
