@@ -70,6 +70,45 @@ public static class ObjectExtension
         return source;
     }
 
+    public static Memory<TTaget> WhereAsMemory<TTaget>(
+        this ReadOnlyMemory<TTaget> source,
+        Func<TTaget, bool> selector
+    )
+    {
+        var index = 0;
+        var result = new TTaget[source.Length];
+
+        foreach (var value in source.Span)
+        {
+            if (selector(value))
+            {
+                result[index] = value;
+                index++;
+            }
+        }
+
+        return result.AsMemory(0, index);
+    }
+
+    public static Memory<TTaget> WhereAsMemory<TTaget>(
+        this Memory<TTaget> source,
+        Func<TTaget, bool> selector
+    )
+    {
+        var index = 0;
+        var result = new TTaget[source.Length];
+
+        foreach (var value in source.Span)
+        {
+            if (selector(value))
+            {
+                result[index] = value;
+            }
+        }
+
+        return result.AsMemory(0, index);
+    }
+
     public static Memory<TResult> SelectAsMemory<TTaget, TResult>(
         this ReadOnlyMemory<TTaget> source,
         Func<TTaget, TResult> selector
