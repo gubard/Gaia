@@ -10,7 +10,7 @@ public static class TaskHelper
     )
         where T : notnull
     {
-        return ToResultCore<T>(task).ConfigureAwait(false);
+        return ToResultCore(task).ConfigureAwait(false);
     }
 
     public static readonly ConfiguredValueTaskAwaitable ConfiguredCompletedTask =

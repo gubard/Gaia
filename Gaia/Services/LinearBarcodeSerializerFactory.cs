@@ -14,7 +14,7 @@ public sealed class LinearBarcodeSerializerFactory : ILinearBarcodeSerializerFac
     public LinearBarcodeSerializerFactory(IEnumerable<ILinearBarcodeSerializer> serializers)
     {
         _serializers = serializers.ToFrozenDictionary(x => x.Name);
-        SupportedBarcodes = _serializers.Keys.OrderBy(x => x).ToArray();
+        SupportedBarcodes = _serializers.Keys.OrderBy(x => x, StringComparer.Ordinal).ToArray();
     }
 
     public ReadOnlyMemory<string> SupportedBarcodes { get; }
